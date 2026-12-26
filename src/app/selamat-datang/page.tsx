@@ -46,10 +46,10 @@ export default function WelcomePage() {
         </header>
 
         <main>
-          <div className="grid items-center gap-x-14 gap-y-10 pt-12 pb-16 lg:grid-cols-[5fr_7fr] lg:pt-14 lg:pb-24">
+          <div className="grid items-center gap-x-14 gap-y-10 pt-12 pb-16 lg:grid-cols-2 lg:pt-14 lg:pb-24">
             <div>
-              <h1 className="text-[38px] leading-[1.1] font-bold text-balance text-strong sm:text-5xl xl:text-[56px]">
-                Materi panjang, ambil intinya saja.
+              <h1 className="text-[34px] leading-[1.12] font-bold text-strong sm:text-5xl lg:text-[43px] xl:text-5xl">
+                Materi panjang, <span className="block">ambil intinya saja.</span>
               </h1>
               <p className="mt-5 max-w-md text-base leading-relaxed">
                 Masukkan bacaan, tautan, atau rekaman rapat. Ael meringkasnya sesuai bentuk yang kamu pilih, lalu menjawab pertanyaanmu

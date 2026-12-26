@@ -19,7 +19,7 @@ function Tasks() {
     <ul className="space-y-1">
       {TASKS.map((task) => (
         <li key={task}>
-          <label className="tap flex min-h-9 items-center gap-3 has-checked:text-muted has-checked:line-through">
+          <label className="tap flex min-h-9 cursor-pointer items-center gap-3 has-checked:text-muted has-checked:line-through">
             <input type="checkbox" className="size-4.5 shrink-0 accent-strong" />
             {task}
           </label>
@@ -71,7 +71,7 @@ export function Demo() {
         <p className="mt-1.5 text-sm leading-relaxed">{NOTE}</p>
       </div>
       <div className="akun-timbul relative -mt-9 rounded-[28px] p-5 sm:mx-5 sm:p-6">
-        <div role="group" aria-label="Bentuk hasil" className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap">
+        <div role="group" aria-label="Bentuk hasil" className="grid grid-cols-2 gap-1.5">
           {MODES.map(({ value, label }) => {
             if (value === "chat") return null;
             const active = value === mode;
