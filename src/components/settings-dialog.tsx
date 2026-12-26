@@ -65,6 +65,14 @@ function Settings({ onClose }: { onClose: () => void }) {
     location.assign("/masuk");
   }
 
+  const leaveAccount = () =>
+    confirmAlert({
+      title: "Keluar dari Ael?",
+      body: "Riwayatmu tetap tersimpan dan bisa dibuka lagi setelah masuk.",
+      action: "Keluar",
+      run: signOut,
+    });
+
   const leaveGuest = () =>
     confirmAlert({
       title: "Keluar dari mode tamu?",
@@ -146,7 +154,7 @@ function Settings({ onClose }: { onClose: () => void }) {
           <>
             <p className="mt-1 [overflow-wrap:anywhere] text-muted">{user.email}</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button onClick={() => void signOut()}>Keluar</Button>
+              <Button onClick={() => void leaveAccount()}>Keluar</Button>
               <AdminLink onOpen={onClose} />
             </div>
           </>

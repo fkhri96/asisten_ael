@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { postOtp } from "@/lib/otp";
 import { rememberSession } from "@/lib/supabase/client";
-import { checkForm, CodeStep, Field, Heading, leaveTo, Notice, SubmitButton, TEXT_LINK, useAction, type Problems } from "../../parts";
+import { checkForm, CodeStep, enterApp, Field, Heading, Notice, SubmitButton, TEXT_LINK, useAction, type Problems } from "../../parts";
 
 export function CodeSignInForm() {
   const { busy, error, run } = useAction();
@@ -29,7 +29,7 @@ export function CodeSignInForm() {
         email={sentTo}
         type="email"
         resend={() => postOtp({ aksi: "masuk", email: sentTo })}
-        onVerified={() => leaveTo("/")}
+        onVerified={() => enterApp()}
         onBack={() => setSentTo(null)}
       />
     );

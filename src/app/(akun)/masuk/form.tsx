@@ -11,7 +11,7 @@ import {
   CodeStep,
   Field,
   Heading,
-  leaveTo,
+  enterApp,
   Notice,
   OtherWays,
   SubmitButton,
@@ -33,7 +33,7 @@ function CallbackNotice() {
 }
 
 export function SignInForm() {
-  const { busy, error, setError, run } = useAction();
+  const { busy, error, run } = useAction();
   const [problems, setProblems] = useState<Problems>({});
   const [unconfirmed, setUnconfirmed] = useState<string | null>(null);
 
@@ -54,7 +54,7 @@ export function SignInForm() {
         return setUnconfirmed(values.email);
       }
       if (failed) throw failed;
-      leaveTo("/");
+      await enterApp();
       return "pindah";
     });
   }
@@ -66,7 +66,7 @@ export function SignInForm() {
         email={unconfirmed}
         type="email"
         resend={() => postOtp({ aksi: "masuk", email: unconfirmed })}
-        onVerified={() => leaveTo("/")}
+        onVerified={() => enterApp()}
         onBack={() => setUnconfirmed(null)}
       />
     );
@@ -99,7 +99,7 @@ export function SignInForm() {
           Masuk
         </SubmitButton>
       </form>
-      <OtherWays busy={busy} run={run} setError={setError} />
+      <OtherWays busy={busy} run={run} />
       <p className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5">
         Belum punya akun?
         <Link href="/daftar" className={TEXT_LINK}>

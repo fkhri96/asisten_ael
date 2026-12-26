@@ -2,13 +2,20 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { errorAlert, successAlert, toastAlert } from "@/components/alert";
 import { GoogleMark, Icon, type IconName } from "@/components/icons";
-import { explainAuthError, PASSWORD_MIN } from "@/lib/auth-errors";
+import { explainAuthError, OtpError, PASSWORD_MIN } from "@/lib/auth-errors";
 import { createClient, googleEnabled, rememberSession } from "@/lib/supabase/client";
 
 /** Muat ulang penuh supaya proxy membaca cookie sesi yang baru. */
 export function leaveTo(path: "/" | "/sandi-baru") {
   location.assign(path);
+}
+
+/** Sesi sudah tersimpan di titik ini, jadi alert yang gagal dimuat tidak boleh menahan pengguna. */
+export async function enterApp(title = "Berhasil masuk") {
+  await successAlert(title, "Membuka Ael…", 1500).catch(() => {});
+  leaveTo("/");
 }
 
 /** Supabase mengembalikan galat sebagai nilai, bukan melemparnya. */
@@ -40,11 +47,14 @@ export function useAction() {
     try {
       if ((await action()) !== "pindah") setBusy(null);
     } catch (cause) {
-      setError({ text: explainAuthError(cause), code: (cause as { code?: string }).code });
+      const text = explainAuthError(cause);
+      // Pesannya juga tetap tertulis di halaman setelah alert ditutup.
+      setError({ text, code: (cause as { code?: string }).code });
       setBusy(null);
+      errorAlert("Belum berhasil", text).catch(() => {});
     }
   }
-  return { busy, error, setError, run };
+  return { busy, error, run };
 }
 
 /** `focus` dipakai saat isi halaman berganti, supaya pembaca layar ikut berpindah. */
@@ -168,12 +178,11 @@ export function checkForm(form: HTMLFormElement, passwordIsNew: boolean) {
 
 type Action = ReturnType<typeof useAction>;
 
-export function OtherWays({ busy, run, setError }: Pick<Action, "busy" | "run" | "setError">) {
+export function OtherWays({ busy, run }: Pick<Action, "busy" | "run">) {
   const google = () =>
     run("google", async () => {
       if (!(await googleEnabled())) {
-        setError({ text: "Login Google belum diaktifkan di Supabase (README, langkah 3). Pakai email atau mode tamu dulu." });
-        return;
+        throw new OtpError("Login Google belum diaktifkan di Supabase (README, langkah 3). Pakai email atau mode tamu dulu.");
       }
       rememberSession(true);
       orThrow(
@@ -241,6 +250,10 @@ export function CodeStep({
   const [problems, setProblems] = useState<Problems>({});
   const [resent, setResent] = useState(false);
 
+  useEffect(() => {
+    toastAlert(`Kode dikirim ke ${email}.`).catch(() => {});
+  }, [email]);
+
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const { values, problems: found, valid } = checkForm(event.currentTarget, false);
@@ -259,6 +272,7 @@ export function CodeStep({
       setResent(false);
       await resend();
       setResent(true);
+      toastAlert("Kode baru sudah dikirim.").catch(() => {});
     });
 
   return (

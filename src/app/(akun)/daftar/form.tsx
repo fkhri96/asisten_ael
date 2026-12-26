@@ -10,7 +10,7 @@ import {
   CodeStep,
   Field,
   Heading,
-  leaveTo,
+  enterApp,
   Notice,
   OtherWays,
   SubmitButton,
@@ -20,7 +20,7 @@ import {
 } from "../parts";
 
 export function SignUpForm() {
-  const { busy, error, setError, run } = useAction();
+  const { busy, error, run } = useAction();
   const [problems, setProblems] = useState<Problems>({});
   const [sent, setSent] = useState<{ email: string; password: string } | null>(null);
 
@@ -46,7 +46,7 @@ export function SignUpForm() {
           // Jika email ini pernah didaftarkan tanpa dikonfirmasi, Supabase masih menyimpan kata
           // sandi yang lama. Pada pendaftaran biasa, Supabase menolaknya karena sudah sama.
           await createClient().auth.updateUser({ password: sent.password });
-          leaveTo("/");
+          await enterApp("Akunmu sudah jadi");
         }}
         onBack={() => setSent(null)}
       />
@@ -74,7 +74,7 @@ export function SignUpForm() {
           Buat akun
         </SubmitButton>
       </form>
-      <OtherWays busy={busy} run={run} setError={setError} />
+      <OtherWays busy={busy} run={run} />
       <p className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5">
         Sudah punya akun?
         <Link href="/masuk" className={TEXT_LINK}>

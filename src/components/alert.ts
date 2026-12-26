@@ -47,13 +47,31 @@ export async function confirmAlert(options: { title: string; body: string; actio
   return isConfirmed;
 }
 
-export async function successAlert(title: string, body: string) {
+/** Dengan `timer` (milidetik), alert menutup sendiri. */
+export async function successAlert(title: string, body: string, timer?: number) {
   const Swal = await load();
   await Swal.fire({
     ...LOOK,
     target: target(),
     icon: "success",
     iconColor: "var(--ink-strong)",
+    title,
+    text: body,
+    customClass: buttons("primary"),
+    confirmButtonText: "Oke",
+    showConfirmButton: !timer,
+    timer,
+    timerProgressBar: Boolean(timer),
+  });
+}
+
+export async function errorAlert(title: string, body: string) {
+  const Swal = await load();
+  await Swal.fire({
+    ...LOOK,
+    target: target(),
+    icon: "error",
+    iconColor: "var(--danger)",
     title,
     text: body,
     customClass: buttons("primary"),
