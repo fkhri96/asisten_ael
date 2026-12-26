@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { errorText } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
+import { toastAlert } from "./alert";
 import type { ChatSession, Folder, Profile, Quota, QuotaResult } from "@/lib/types";
 
 type User = { id: string; email: string | null; isGuest: boolean };
@@ -15,7 +16,6 @@ type State = {
   sessions: ChatSession[];
   folders: Folder[];
 };
-type Toast = { id: number; text: string; danger: boolean };
 
 type Library = State & {
   reload: () => Promise<void>;
@@ -109,7 +109,6 @@ const byName = (a: Folder, b: Folder) => a.name.localeCompare(b.name, "id");
 
 export function LibraryProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<State>(INITIAL);
-  const [toasts, setToasts] = useState<Toast[]>([]);
 
   const reload = useCallback(async () => {
     try {
@@ -136,9 +135,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const notify = useCallback((text: string, danger = false) => {
-    const id = Date.now() + Math.random();
-    setToasts((list) => [...list.slice(-2), { id, text, danger }]);
-    setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), danger ? 7000 : 3500);
+    void toastAlert(text, danger);
   }, []);
 
   const actions = useMemo(() => {
@@ -218,38 +215,6 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   return (
     <Context value={value}>
       {children}
-      <Toasts toasts={toasts} />
     </Context>
-  );
-}
-
-function Toasts({ toasts }: { toasts: Toast[] }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  // Popover berada di lapisan teratas browser. Dibuka ulang setiap ada pesan
-  // baru supaya tampil di atas dialog yang sedang terbuka.
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    if (element.matches(":popover-open")) element.hidePopover();
-    if (toasts.length) element.showPopover();
-  }, [toasts]);
-
-  return (
-    <div
-      ref={ref}
-      popover="manual"
-      aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 top-4 bottom-auto m-0 w-full flex-col items-center gap-2 bg-transparent px-4 open:flex"
-    >
-      {toasts.map((toast) => (
-        <p
-          key={toast.id}
-          className={`rounded-xl border bg-raised px-4 py-2.5 text-sm font-medium ${toast.danger ? "border-danger text-danger" : "border-line text-ink"}`}
-        >
-          {toast.text}
-        </p>
-      ))}
-    </div>
   );
 }

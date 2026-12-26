@@ -1,11 +1,10 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { createClient as createAdminClient, type AuthError } from "@supabase/supabase-js";
 import { explainAuthError } from "@/lib/auth-errors";
-import { SUPABASE_URL } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import { AppError } from "./errors";
 import { sendCode, type CodePurpose } from "./mail";
+import { fromSupabase, serviceClient } from "./service";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -18,18 +17,7 @@ const GUEST_CODE_AGE = 10 * MINUTE;
 const GUEST_TRIES = 5;
 
 /** Supabase hanya membuat akun dan kodenya. Email dikirim oleh mail.ts. */
-function admin() {
-  const key = process.env.SUPABASE_SECRET_KEY?.trim();
-  if (!key) throw new AppError(503, "SUPABASE_SECRET_KEY belum diisi di .env.local.", "email_belum_siap");
-  return createAdminClient(SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } }).auth.admin;
-}
-
-function fromSupabase(error: AuthError): AppError {
-  if (error.status === 401 || error.status === 403) {
-    return new AppError(502, "Supabase menolak SUPABASE_SECRET_KEY. Periksa nilainya di .env.local.", "kunci_ditolak");
-  }
-  return new AppError(error.status && error.status >= 400 ? error.status : 502, explainAuthError(error), error.code);
-}
+const admin = () => serviceClient().auth.admin;
 
 /**
  * Catatan kirim ada di memori server, jadi hilang saat server dijalankan ulang

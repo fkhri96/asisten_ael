@@ -68,6 +68,8 @@ export type ActionItem = {
   created_at: string;
 };
 
+export type AdminAccount = Pick<Profile, "id" | "plan"> & { email: string; name: string; created_at: string; confirmed: boolean };
+
 export type Quota = { plan: "free" | "pro"; used: number; limit: number | null; max_bytes: number };
 export type QuotaResult = { allowed: boolean; used: number; limit: number | null };
 

@@ -6,6 +6,7 @@ import { FREE_RECORDING_SECONDS } from "@/lib/modes";
 import { TEXT_LINK } from "../(akun)/parts";
 import { Demo } from "./demo";
 import { Start } from "./start";
+import { Story } from "./story";
 
 export const metadata: Metadata = {
   title: { absolute: "Ael: materi panjang, ambil intinya saja" },
@@ -30,8 +31,8 @@ export default function WelcomePage() {
   return (
     <div className="akun relative isolate min-h-dvh overflow-clip">
       <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <div className="akun-bulatan -top-36 -left-36 size-64 lg:-top-64 lg:-left-52 lg:size-[26rem]" />
-        <div className="akun-bulatan top-72 -right-28 size-44 lg:top-96 lg:-right-32 lg:size-72" />
+        <div className="akun-bulatan gulir-bulatan [--geser:360px] -top-36 -left-36 size-64 lg:-top-64 lg:-left-52 lg:size-[26rem]" />
+        <div className="akun-bulatan gulir-bulatan [--geser:-160px] top-72 -right-28 size-44 lg:top-96 lg:-right-32 lg:size-72" />
       </div>
       <div className="mx-auto max-w-6xl px-6 lg:px-12">
         <header className="flex items-center gap-3 pt-[max(1.25rem,env(safe-area-inset-top))]">
@@ -60,14 +61,16 @@ export default function WelcomePage() {
             <Demo />
           </div>
 
+          <Story />
+
           <div className="grid gap-x-14 gap-y-12 border-t border-line pt-12 pb-16 lg:grid-cols-[7fr_5fr] lg:pt-16 lg:pb-20">
             <section aria-labelledby="sumber">
-              <h2 id="sumber" className="text-2xl font-bold text-strong">
+              <h2 id="sumber" className="gulir-muncul text-2xl font-bold text-strong">
                 Yang bisa dimasukkan
               </h2>
               <ul className="mt-4 divide-y divide-line">
                 {SOURCES.map(({ icon, name, note }) => (
-                  <li key={name} className="flex gap-4 py-4">
+                  <li key={name} className="gulir-muncul flex gap-4 py-4">
                     <Icon name={icon} size={22} className="mt-0.5 shrink-0 text-muted" />
                     <div className="sm:flex sm:flex-1 sm:gap-6">
                       <p className="font-semibold text-strong sm:w-44 sm:shrink-0">{name}</p>
@@ -78,13 +81,13 @@ export default function WelcomePage() {
               </ul>
             </section>
             <section aria-labelledby="setelahnya">
-              <h2 id="setelahnya" className="text-2xl font-bold text-strong">
+              <h2 id="setelahnya" className="gulir-muncul text-2xl font-bold text-strong">
                 Setelah jadi ringkasan
               </h2>
               <ul className="mt-8 space-y-4">
                 {AFTER.map((text) => (
-                  <li key={text} className="flex gap-3">
-                    <Icon name="tick" className="mt-0.5 shrink-0 text-muted" />
+                  <li key={text} className="gulir-muncul flex gap-3">
+                    <Icon name="tick" className="gulir-centang mt-0.5 shrink-0 text-strong" />
                     {text}
                   </li>
                 ))}

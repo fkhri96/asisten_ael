@@ -29,6 +29,11 @@ const BUTTON = {
   danger: "border border-danger text-danger hover:bg-raised active:bg-line",
 };
 
+/** Untuk tautan yang tampil sebagai tombol. */
+export function buttonClass(variant: keyof typeof BUTTON) {
+  return `tap inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:opacity-50 ${BUTTON[variant]}`;
+}
+
 export function Button({
   variant = "quiet",
   className = "",
@@ -37,7 +42,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`tap inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:opacity-50 ${BUTTON[variant]} ${className}`}
+      className={`${buttonClass(variant)} ${className}`}
       {...props}
     />
   );
@@ -90,43 +95,6 @@ export function Dialog({
         </>
       )}
     </dialog>
-  );
-}
-
-export function ConfirmDialog({
-  open,
-  onClose,
-  title,
-  body,
-  action,
-  onConfirm,
-}: {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  body: string;
-  action: string;
-  onConfirm: () => Promise<void>;
-}) {
-  const [busy, setBusy] = useState(false);
-  return (
-    <Dialog open={open} onClose={onClose} title={title}>
-      <p className="text-ink">{body}</p>
-      <div className="mt-5 flex justify-end gap-2">
-        <Button onClick={onClose}>Batal</Button>
-        <Button
-          variant="danger"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            await onConfirm();
-            setBusy(false);
-          }}
-        >
-          {busy ? "Menghapus…" : action}
-        </Button>
-      </div>
-    </Dialog>
   );
 }
 

@@ -60,6 +60,17 @@ Buat kunci di <https://aistudio.google.com/apikey>, isi ke `GEMINI_API_KEY`, lal
 
 Model bawaannya `gemini-3.5-flash-lite`. Model lain bisa dipilih lewat `GEMINI_MODEL`.
 
+### 6. Panel admin
+
+Panel ini memberi dan mencabut paket Pro. Pasang sekali:
+
+1. Isi `ADMIN_EMAILS` di `.env.local` dengan email akun Ael-mu. Beberapa email dipisah koma.
+2. Buka **SQL Editor** di Supabase, lalu jalankan isi [supabase/migrations/20261226010000_panel_admin.sql](supabase/migrations/20261226010000_panel_admin.sql). Isinya mengizinkan server Ael membaca nama dan paket, dan mengubah paket.
+
+Setelah itu, masuk dengan email tadi dan buka **Pengaturan > Panel admin**, atau langsung ke `/cihuycicakdidinding`. Akun lain tidak melihat tombolnya, dan `/cihuycicakdidinding` bagi mereka adalah halaman yang tidak ada. Yang diperiksa server adalah email akunnya, bukan tombolnya.
+
+Panel ini memakai `SUPABASE_SECRET_KEY` dari langkah 4.
+
 ## Kalau ada masalah
 
 | Yang terlihat | Penyebab dan solusinya |
@@ -83,12 +94,7 @@ Model bawaannya `gemini-3.5-flash-lite`. Model lain bisa dipilih lewat `GEMINI_M
 | Ukuran file | 5 MB | 50 MB |
 | Rekaman | 10 menit | Tanpa batas durasi, ukuran tetap maksimal 50 MB |
 
-Pembayaran belum ada. Untuk menjadikan seseorang Pro, jalankan ini di SQL Editor dengan email yang sesuai:
-
-```sql
-update public.profiles set plan = 'pro'
-where id = (select id from auth.users where email = 'email@example.com');
-```
+Pembayaran belum ada. Pro diberikan lewat [panel admin](#6-panel-admin). Penggunanya melihat perubahan setelah memuat ulang halaman.
 
 Yang perlu diketahui:
 
@@ -116,8 +122,8 @@ Yang perlu diketahui:
 ```
 src/app/selamat-datang   halaman sambutan untuk yang belum masuk
 src/app/(akun)           masuk, masuk dengan kode, daftar, lupa kata sandi, kata sandi baru
-src/app/(app)            halaman: beranda, percakapan, koleksi, dokumen, action items, folder
-src/app/api              extract (baca sumber), generate (jawaban mengalir), todo (daftar tugas), otp (kode email)
+src/app/(app)            halaman: beranda, percakapan, koleksi, dokumen, action items, folder, panel admin
+src/app/api              extract (baca sumber), generate (jawaban mengalir), todo (daftar tugas), otp (kode email), admin (paket Pro)
 src/components           tampilan dan logika di browser
 src/lib/server           Gemini, pembaca file dan tautan, prompt, pengirim email
 supabase/migrations      skema database, aturan akses, kuota

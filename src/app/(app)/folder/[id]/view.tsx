@@ -6,13 +6,14 @@ import { useState } from "react";
 import { useLibrary } from "@/components/library";
 import { SessionList } from "@/components/session-list";
 import { Page } from "@/components/shell";
-import { ConfirmDialog, EmptyState, IconButton, LoadingRows, TextDialog } from "@/components/ui";
+import { confirmAlert } from "@/components/alert";
+import { EmptyState, IconButton, LoadingRows, TextDialog } from "@/components/ui";
 
 export function View() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { folders, sessions, status, saveFolder, deleteFolder, notify } = useLibrary();
-  const [dialog, setDialog] = useState<"rename" | "delete" | null>(null);
+  const { folders, sessions, status, saveFolder, deleteFolder } = useLibrary();
+  const [dialog, setDialog] = useState<"rename" | null>(null);
   const folder = folders.find((f) => f.id === id);
   const inside = sessions.filter((s) => s.folder_id === id);
 
@@ -33,6 +34,18 @@ export function View() {
     );
   }
 
+  const remove = () =>
+    confirmAlert({
+      title: "Hapus folder ini?",
+      body: "Percakapan di dalamnya tidak ikut terhapus dan tetap ada di riwayat.",
+      action: "Hapus folder",
+      run: async () => {
+        const error = await deleteFolder(folder.id);
+        if (!error) router.push("/folder");
+        return error;
+      },
+    });
+
   return (
     <Page
       title={folder.name}
@@ -40,7 +53,7 @@ export function View() {
       action={
         <div className="flex">
           <IconButton icon="edit" label="Ubah nama folder" onClick={() => setDialog("rename")} />
-          <IconButton icon="trash" label="Hapus folder" onClick={() => setDialog("delete")} />
+          <IconButton icon="trash" label="Hapus folder" onClick={() => void remove()} />
         </div>
       }
     >
@@ -58,18 +71,6 @@ export function View() {
         maxLength={60}
         action="Simpan nama"
         onSubmit={(name) => saveFolder(name, folder.id)}
-      />
-      <ConfirmDialog
-        open={dialog === "delete"}
-        onClose={() => setDialog(null)}
-        title="Hapus folder ini?"
-        body="Percakapan di dalamnya tidak ikut terhapus dan tetap ada di riwayat."
-        action="Hapus folder"
-        onConfirm={async () => {
-          const error = await deleteFolder(folder.id);
-          if (error) notify(error, true);
-          else router.push("/folder");
-        }}
       />
     </Page>
   );

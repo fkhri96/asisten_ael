@@ -8,7 +8,8 @@ import type { ChatSession } from "@/lib/types";
 import type { ChatState } from "./chat";
 import { Icon } from "./icons";
 import { useLibrary } from "./library";
-import { ConfirmDialog, Dialog, IconButton, Menu, TextDialog } from "./ui";
+import { confirmAlert } from "./alert";
+import { Dialog, IconButton, Menu, TextDialog } from "./ui";
 
 export function parseTags(value: string) {
   const tags = value.split(",").map((tag) => tag.trim().replace(/^#/, "").slice(0, 30)).filter(Boolean);
@@ -18,7 +19,7 @@ export function parseTags(value: string) {
 export function SessionActions({ session, chat }: { session: ChatSession; chat: ChatState }) {
   const router = useRouter();
   const { updateSession, deleteSession, notify } = useLibrary();
-  const [dialog, setDialog] = useState<"rename" | "folder" | "tags" | "delete" | null>(null);
+  const [dialog, setDialog] = useState<"rename" | "folder" | "tags" | null>(null);
   const close = () => setDialog(null);
   const empty = !chat.messages.some((m) => m.role === "assistant");
 
@@ -37,6 +38,18 @@ export function SessionActions({ session, chat }: { session: ChatSession; chat: 
     notify(error ?? (session.starred ? "Dikeluarkan dari Koleksi." : "Disimpan ke Koleksi."), Boolean(error));
   }
 
+  const remove = () =>
+    confirmAlert({
+      title: "Hapus percakapan ini?",
+      body: `"${session.title}" beserta sumber dan daftar tugasnya akan dihapus permanen.`,
+      action: "Hapus permanen",
+      run: async () => {
+        const error = await deleteSession(session.id);
+        if (!error) router.push("/");
+        return error;
+      },
+    });
+
   const trigger =
     "tap inline-flex size-9 items-center justify-center rounded-full text-ink transition-colors hover:bg-raised active:bg-line disabled:opacity-40";
 
@@ -52,7 +65,7 @@ export function SessionActions({ session, chat }: { session: ChatSession; chat: 
           { label: "Markdown", hint: "Untuk Notion, Obsidian, dan sejenisnya", icon: <Icon name="text" />, onSelect: () => void exportAs("md") },
         ]}
       />
-      <IconButton icon="trash" label="Hapus percakapan" onClick={() => setDialog("delete")} />
+      <IconButton icon="trash" label="Hapus percakapan" onClick={() => void remove()} />
       <Menu
         label="Menu percakapan"
         trigger={<Icon name="more" />}
@@ -93,18 +106,6 @@ export function SessionActions({ session, chat }: { session: ChatSession; chat: 
       <Dialog open={dialog === "folder"} onClose={close} title="Pindahkan ke folder">
         <FolderChoices session={session} onDone={close} />
       </Dialog>
-      <ConfirmDialog
-        open={dialog === "delete"}
-        onClose={close}
-        title="Hapus percakapan ini?"
-        body={`"${session.title}" beserta sumber dan daftar tugasnya akan dihapus permanen.`}
-        action="Hapus permanen"
-        onConfirm={async () => {
-          const error = await deleteSession(session.id);
-          if (error) notify(error, true);
-          else router.push("/");
-        }}
-      />
     </>
   );
 }
