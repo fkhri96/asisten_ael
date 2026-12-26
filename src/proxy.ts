@@ -1,0 +1,63 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigured } from "@/lib/supabase/env";
+import { SHORT_SESSION, untilBrowserCloses } from "@/lib/supabase/remember";
+
+/** Halaman untuk yang belum masuk. /sandi-baru tidak termasuk karena butuh sesi. */
+const SIGNED_OUT_PAGES = ["/masuk", "/daftar", "/lupa-sandi"];
+
+function isPublic(pathname: string) {
+  return SIGNED_OUT_PAGES.includes(pathname) || pathname.startsWith("/auth/");
+}
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const isApi = pathname.startsWith("/api/");
+
+  if (!supabaseConfigured) {
+    if (pathname === "/konfigurasi") return NextResponse.next();
+    if (isApi) {
+      return NextResponse.json({ error: "Supabase belum dikonfigurasi di .env.local." }, { status: 503 });
+    }
+    return NextResponse.redirect(new URL("/konfigurasi", request.url));
+  }
+
+  const short = request.cookies.has(SHORT_SESSION);
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (list, headers) => {
+        for (const { name, value } of list) request.cookies.set(name, value);
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of list) {
+          response.cookies.set(name, value, short ? untilBrowserCloses(options) : options);
+        }
+        for (const [key, value] of Object.entries(headers ?? {})) response.headers.set(key, value);
+      },
+    },
+  });
+
+  // getClaims memverifikasi JWT dan menyegarkan sesi yang hampir kedaluwarsa.
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims);
+
+  const redirect = (path: string) => {
+    const target = NextResponse.redirect(new URL(path, request.url));
+    for (const cookie of response.cookies.getAll()) target.cookies.set(cookie);
+    return target;
+  };
+
+  if (!signedIn && !isPublic(pathname)) {
+    if (isApi) return NextResponse.json({ error: "Sesi berakhir. Masuk lagi untuk melanjutkan." }, { status: 401 });
+    return redirect("/masuk");
+  }
+  // Tamu yang gagal menautkan Google tetap perlu melihat pesan galatnya.
+  const showsError = pathname === "/masuk" && request.nextUrl.searchParams.has("galat");
+  if (signedIn && !showsError && (SIGNED_OUT_PAGES.includes(pathname) || pathname === "/konfigurasi")) return redirect("/");
+  return response;
+}
+
+export const config = {
+  matcher: ["/((?!_next/|manifest.webmanifest|icon|apple-icon|.*\\.(?:svg|png|ico)$).*)"],
+};
