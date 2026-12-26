@@ -1,6 +1,6 @@
 # Ael
 
-Asisten yang meringkas teks, PDF, DOCX, TXT, artikel, video YouTube, dan rekaman suara, lalu bisa ditanyai tentang isinya. Dibuat dari PRD RingkasAI, tampilannya mengikuti [DESIGN.md](DESIGN.md).
+Asisten yang meringkas teks, PDF, DOCX, TXT, artikel, video YouTube, dan rekaman suara, lalu bisa ditanyai tentang isinya.
 
 ## Membuka aplikasinya
 
@@ -25,7 +25,7 @@ Salin `.env.example` menjadi `.env.local` jika belum ada.
 ### 2. Supabase
 
 1. Buat proyek di <https://supabase.com/dashboard>.
-2. Dari **Project Settings**, salin alamat proyek ke `NEXT_PUBLIC_SUPABASE_URL` dan publishable key ke `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Jangan pakai secret key: nilai berawalan `NEXT_PUBLIC_` bisa dilihat semua pengunjung.
+2. Dari **Project Settings**, salin alamat proyek ke `NEXT_PUBLIC_SUPABASE_URL` dan publishable key ke `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Jangan isi secret key di sini: nilai berawalan `NEXT_PUBLIC_` bisa dilihat semua pengunjung.
 3. Buka **SQL Editor**, tempel seluruh isi [supabase/migrations/20261226000000_init.sql](supabase/migrations/20261226000000_init.sql), lalu jalankan satu kali. Isinya membuat tabel, aturan akses, kuota, dan tempat penyimpanan file.
 4. Di **Authentication**, aktifkan **anonymous sign-ins** (mode tamu) dan **manual linking** (tamu menautkan Google).
 5. Di **Authentication > URL Configuration**, isi Site URL `http://localhost:3000` dan tambahkan Redirect URL `http://localhost:3000/auth/callback`.
@@ -36,11 +36,29 @@ Salin `.env.example` menjadi `.env.local` jika belum ada.
 2. Isi Authorized redirect URI dengan `https://<id-proyek>.supabase.co/auth/v1/callback`.
 3. Tempel Client ID dan Client Secret di Supabase, bagian **Authentication > Providers > Google**.
 
-### 4. Gemini
+### 4. Email kode OTP
+
+Daftar akun, masuk dengan kode, lupa kata sandi, dan menyimpan riwayat tamu mengirim kode lewat email. Supabase hanya membuat kodenya. Yang mengirim adalah server Ael lewat Gmail, jadi batas email Supabase tidak berlaku dan SMTP di Supabase tidak perlu diisi.
+
+Isi tiga baris ini di `.env.local`:
+
+| Baris | Isi |
+| --- | --- |
+| `SMTP_USER` | alamat Gmail pengirim |
+| `SMTP_PASSWORD` | sandi aplikasi 16 huruf dari <https://myaccount.google.com/apppasswords>, setelah **Verifikasi 2 Langkah** aktif. Kata sandi Gmail biasa tidak akan diterima |
+| `SUPABASE_SECRET_KEY` | secret key (`sb_secret_...`) dari Supabase, **Project Settings > API Keys**. Salin lewat ikon **Copy API key**, karena teks yang terlihat disamarkan |
+
+Secret key bisa membuka seluruh database. Simpan hanya di `.env.local`, jangan beri awalan `NEXT_PUBLIC_`, dan jangan dibagikan.
+
+Batas kirimnya: jeda 60 detik dan 5 kode per jam untuk tiap email, 20 kode per jam untuk tiap jaringan, 400 email per hari. Gmail biasa sendiri berhenti di sekitar 500 per hari.
+
+Untuk memakai layanan selain Gmail, isi juga `SMTP_HOST` dan `SMTP_PORT`.
+
+### 5. Gemini
 
 Buat kunci di <https://aistudio.google.com/apikey>, isi ke `GEMINI_API_KEY`, lalu jalankan ulang `npm run dev`.
 
-Model bawaannya `gemini-3.5-flash-lite`, karena `gemini-2.5-flash` yang disebut PRD sudah dihentikan. Model lain bisa dipilih lewat `GEMINI_MODEL`.
+Model bawaannya `gemini-3.5-flash-lite`. Model lain bisa dipilih lewat `GEMINI_MODEL`.
 
 ## Kalau ada masalah
 
@@ -51,6 +69,9 @@ Model bawaannya `gemini-3.5-flash-lite`, karena `gemini-2.5-flash` yang disebut 
 | "Tabel database belum dibuat" atau "Profil belum terbentuk" | Migrasi SQL belum dijalankan (langkah 2.3). Jalankan, lalu muat ulang halaman |
 | "Kunci Gemini ditolak" | `GEMINI_API_KEY` salah |
 | "GEMINI_API_KEY belum diisi" | Isi kuncinya, lalu jalankan ulang server |
+| "Pengirim email belum diisi" atau "SUPABASE_SECRET_KEY belum diisi" | Lengkapi tiga baris di langkah 4 |
+| "Supabase menolak SUPABASE_SECRET_KEY" | Kuncinya tersalin sebagian, atau tertukar dengan publishable key. Salin ulang lewat ikon **Copy API key** |
+| "Gmail menolak sandi aplikasinya" | `SMTP_PASSWORD` salah atau sudah dihapus di Google. Buat sandi aplikasi baru |
 | "Login Google belum diaktifkan" | Selesaikan langkah 3, atau pakai mode tamu dulu |
 | Login Google kembali dengan "Proses masuk tidak selesai" | Alamat callback di langkah 2.5 atau 3.2 belum cocok |
 
@@ -85,28 +106,19 @@ Yang perlu diketahui:
 
 ## Memasang di Vercel
 
-1. Impor proyeknya, lalu isi tiga variabel yang sama dengan `.env.local`.
+1. Impor proyeknya, lalu isi semua variabel yang ada di `.env.local`.
 2. Tambahkan `https://<domainmu>/auth/callback` ke Redirect URL di Supabase, dan ganti Site URL ke domain itu.
-3. Ringkasan panjang memakai fungsi sampai 300 detik. Pastikan paket Vercel-mu mengizinkannya.
+3. Batas kirim email dan kode "simpan riwayat tamu" dicatat di memori server. Di Vercel tiap instans mencatat sendiri, jadi pindahkan catatannya ke database sebelum dibuka untuk umum.
+4. Ringkasan panjang memakai fungsi sampai 300 detik. Pastikan paket Vercel-mu mengizinkannya.
 
 ## Struktur
 
 ```
-src/app/(app)        halaman: beranda, percakapan, koleksi, dokumen, action items, folder
-src/app/api          extract (baca sumber), generate (jawaban mengalir), todo (daftar tugas)
-src/components       tampilan dan logika di browser
-src/lib/server       Gemini, pembaca file dan tautan, prompt
-supabase/migrations  skema database, aturan akses, kuota
+src/app/selamat-datang   halaman sambutan untuk yang belum masuk
+src/app/(akun)           masuk, masuk dengan kode, daftar, lupa kata sandi, kata sandi baru
+src/app/(app)            halaman: beranda, percakapan, koleksi, dokumen, action items, folder
+src/app/api              extract (baca sumber), generate (jawaban mengalir), todo (daftar tugas), otp (kode email)
+src/components           tampilan dan logika di browser
+src/lib/server           Gemini, pembaca file dan tautan, prompt, pengirim email
+supabase/migrations      skema database, aturan akses, kuota
 ```
-
-## Alasan desain
-
-| Keputusan | Alasan |
-| --- | --- |
-| Kotak chat di tengah, tanpa split-screen | PRD dan DESIGN.md berbeda di sini. DESIGN.md yang diikuti karena lebih rinci |
-| Gelap sebagai bawaan, terang tersedia | Permintaan DESIGN.md. Tema bisa diganti di Pengaturan |
-| Logo A putih di lingkaran hitam | Inisial Ael, dengan warna yang diminta pemilik aplikasi |
-| Ikon garis untuk setiap mode | Bentuknya menggambarkan hasilnya: daftar, satu paragraf, kotak centang |
-| Plus Jakarta Sans | Pilihan yang ditawarkan DESIGN.md, dan huruf ini lahir di Jakarta |
-| Biru hanya di tautan, status aktif, dan tombol kirim | Supaya aksi utama langsung terlihat |
-| Gerakan hanya saat disentuh atau membuka menu | Aplikasi untuk membaca, jadi isinya tidak boleh terganggu |

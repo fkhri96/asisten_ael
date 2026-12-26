@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Token warna dari DESIGN.md bagian 2. Tema gelap adalah bawaan. */
+/* Token warna. Tema gelap adalah bawaan. */
 :root {
   color-scheme: dark;
   --canvas: #131314;
@@ -118,7 +118,106 @@
   }
 }
 
-/* Isi jawaban AI: DESIGN.md bagian 3 (skala teks) dan 6B (format Markdown). */
+/*
+ * Halaman sambutan dan halaman akun.
+ * Permukaan timbul berarti bisa ditekan, permukaan cekung berarti bisa diisi.
+ */
+@layer components {
+  .akun {
+    --akun-bg: #0a0a0b;
+    --akun-top: #242427;
+    --akun-bottom: #151517;
+    --akun-well: #050506;
+    --akun-edge: rgb(255 255 255 / 0.1);
+    --akun-shine: rgb(255 255 255 / 0.12);
+    --akun-shadow: rgb(0 0 0 / 0.6);
+    --akun-orb: #1b1b1d;
+    --akun-rim: #111113;
+    --akun-main-top: #ffffff;
+    --akun-main-bottom: #cbcbcf;
+    --akun-main-ink: #0a0a0b;
+    --focus: var(--ink-strong);
+    --brand: #8a8d91;
+    background: var(--akun-bg);
+  }
+  :root[data-theme="light"] .akun {
+    --akun-bg: #e9ebee;
+    --akun-top: #ffffff;
+    --akun-bottom: #eceef1;
+    --akun-well: #dfe2e6;
+    --akun-edge: rgb(20 22 26 / 0.14);
+    --akun-shine: rgb(255 255 255 / 0.9);
+    --akun-shadow: rgb(20 22 26 / 0.16);
+    --akun-orb: #f6f7f8;
+    --akun-rim: #dcdfe4;
+    --akun-main-top: #3a3a3e;
+    --akun-main-bottom: #0a0a0b;
+    --akun-main-ink: #ffffff;
+    --muted: #4c5055;
+  }
+  .akun-timbul {
+    background: linear-gradient(165deg, var(--akun-top), var(--akun-bottom));
+    border: 1px solid var(--akun-edge);
+    box-shadow:
+      inset 0 1px 0 var(--akun-shine),
+      0 8px 20px var(--akun-shadow);
+  }
+  :is(a, button).akun-timbul:hover:not(:disabled) {
+    background: linear-gradient(165deg, var(--akun-top), var(--akun-top));
+  }
+  .akun-cekung {
+    background: var(--akun-well);
+    border: 1px solid var(--akun-edge);
+    box-shadow: inset 0 3px 8px var(--akun-shadow);
+  }
+  .akun-cekung:hover {
+    border-color: var(--muted);
+  }
+  .akun-cekung:has(input[aria-invalid="true"]) {
+    border-color: var(--danger);
+  }
+  .akun-cekung:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .akun-utama {
+    background: linear-gradient(165deg, var(--akun-main-top), var(--akun-main-bottom));
+    color: var(--akun-main-ink);
+    box-shadow: 0 10px 24px var(--akun-shadow);
+  }
+  .akun-utama:hover:not(:disabled) {
+    background: var(--akun-main-top);
+  }
+  :is(.akun-timbul, .akun-utama):is(a, button):active:not(:disabled) {
+    translate: 0 1px;
+    box-shadow: inset 0 2px 6px var(--akun-shadow);
+  }
+  .akun-bulatan {
+    position: absolute;
+    border-radius: 9999px;
+    background: linear-gradient(150deg, var(--akun-orb), var(--akun-bg) 85%);
+    box-shadow:
+      inset 0 1px 0 var(--akun-shine),
+      0 0 0 26px var(--akun-rim),
+      0 40px 60px var(--akun-shadow);
+  }
+  /* Isian otomatis browser memberi latar biru; latarnya dipotong sebatas huruf. */
+  .akun input:autofill {
+    background-clip: text;
+    -webkit-text-fill-color: var(--ink-strong);
+  }
+  .akun .hanya-terang {
+    display: none;
+  }
+  :root[data-theme="light"] .akun .hanya-terang {
+    display: block;
+  }
+  :root[data-theme="light"] .akun .hanya-gelap {
+    display: none;
+  }
+}
+
+/* Isi jawaban AI dalam format Markdown. */
 .prose-ai {
   font-size: 15.5px;
   line-height: 1.65;

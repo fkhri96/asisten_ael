@@ -3,11 +3,20 @@ import type { Database } from "@/lib/types";
 import { SUPABASE_KEY, SUPABASE_URL } from "./env";
 import { SHORT_SESSION, untilBrowserCloses } from "./remember";
 
+/** Aplikasi lain di localhost bisa menulis cookie yang bukan hasil encodeURIComponent. */
+function decode(value: string) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 function readCookies() {
   if (typeof document === "undefined" || !document.cookie) return [];
   return document.cookie.split("; ").map((pair) => {
     const at = pair.indexOf("=");
-    return { name: pair.slice(0, at), value: decodeURIComponent(pair.slice(at + 1)) };
+    return { name: pair.slice(0, at), value: decode(pair.slice(at + 1)) };
   });
 }
 

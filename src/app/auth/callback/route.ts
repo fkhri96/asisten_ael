@@ -1,14 +1,15 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-/**
- * Tujuan kembali dari Google dan dari tautan email. `tujuan` diisi oleh
- * halaman yang meminta emailnya: "email" (konfirmasi) atau "sandi-baru".
- */
+/** Alamat relatif menjaga nama host tetap sama, supaya cookie sesi yang baru ditulis ikut terbawa. */
+function goTo(path: string) {
+  return new Response(null, { status: 303, headers: { Location: path } });
+}
+
+/** Tujuan kembali dari Google. */
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = request.nextUrl;
+  const { searchParams } = request.nextUrl;
   const code = searchParams.get("code");
-  const target = searchParams.get("tujuan");
 
   if (code) {
     const supabase = await createClient();
@@ -20,15 +21,10 @@ export async function GET(request: NextRequest) {
       if (name) {
         await supabase.from("profiles").update({ display_name: name }).eq("id", data.user.id).eq("display_name", "Tamu");
       }
-      return NextResponse.redirect(new URL(target === "sandi-baru" ? "/sandi-baru" : "/", origin));
+      return goTo("/");
     }
   }
 
-  let reason = "gagal";
-  if (searchParams.get("error_code") === "identity_already_exists") reason = "sudah-terdaftar";
-  // Kode ada tetapi gagal ditukar: tautannya sah, hanya dibuka di browser lain.
-  else if (code && target === "email") reason = "email-siap";
-  else if (code && target === "sandi-baru") reason = "beda-browser";
-  else if (target) reason = "tautan-mati";
-  return NextResponse.redirect(new URL(`/masuk?galat=${reason}`, origin));
+  const taken = searchParams.get("error_code") === "identity_already_exists";
+  return goTo(`/masuk?galat=${taken ? "sudah-terdaftar" : "gagal"}`);
 }

@@ -246,25 +246,35 @@ function Sidebar({
         </nav>
       )}
 
-      <div className={`flex items-center gap-2 border-t border-line p-3 pb-[max(12px,env(safe-area-inset-bottom))] ${collapsed ? "flex-col" : ""}`}>
-        <span
-          aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-raised text-sm font-bold text-strong"
+      <div className="border-t border-line p-2 pb-[max(8px,env(safe-area-inset-bottom))]">
+        <button
+          type="button"
+          title="Pengaturan"
+          onClick={onSettings}
+          className={`flex min-h-13 w-full items-center gap-2 rounded-xl p-1.5 text-left transition-colors hover:bg-raised active:bg-line ${collapsed ? "justify-center" : ""}`}
         >
-          {name.charAt(0).toUpperCase()}
-        </span>
-        {!collapsed && (
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-semibold">{name || "Memuat…"}</span>
-            {profile && (
-              <span className="block text-[13px] text-muted">
-                {profile.plan === "pro" ? "Pro" : "Free"}
-                {user?.isGuest && ", mode tamu"}
-              </span>
-            )}
+          <span
+            aria-hidden="true"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-raised text-sm font-bold text-strong"
+          >
+            {name.charAt(0).toUpperCase()}
           </span>
-        )}
-        <IconButton icon="settings" label="Pengaturan" onClick={onSettings} />
+          {!collapsed && (
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-semibold">{name || "Memuat…"}</span>
+                {profile && (
+                  <span className="block text-[13px] text-muted">
+                    {profile.plan === "pro" ? "Pro" : "Free"}
+                    {user?.isGuest && ", mode tamu"}
+                  </span>
+                )}
+              </span>
+              <Icon name="settings" className="mr-1.5" />
+            </>
+          )}
+          <span className="sr-only">Pengaturan</span>
+        </button>
       </div>
     </div>
   );

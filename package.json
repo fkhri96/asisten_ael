@@ -17,6 +17,7 @@
     "mammoth": "^1.13.1",
     "marked": "^18.4.4",
     "next": "16.5.3",
+    "nodemailer": "^11.3.0",
     "pdfmake": "^0.3.16",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -28,6 +29,7 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/pdfmake": "^0.3.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",

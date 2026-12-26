@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { explainAuthError } from "@/lib/auth-errors";
+import { postOtp } from "@/lib/otp";
 import { applyTheme, useStored } from "@/lib/storage-state";
 import { createClient, googleEnabled } from "@/lib/supabase/client";
 import type { OutputLanguage } from "@/lib/types";
@@ -122,11 +124,12 @@ function Settings() {
         <h3 className="text-sm font-semibold">Akun</h3>
         {user.isGuest ? (
           <>
-            <p className="mt-1 text-muted">Kamu memakai mode tamu. Tautkan akun Google supaya riwayat ini bisa dibuka di perangkat lain.</p>
+            <p className="mt-1 text-muted">
+              Kamu memakai mode tamu. Simpan dengan email atau Google supaya riwayat ini bisa dibuka di perangkat lain.
+            </p>
+            <GuestEmail />
             <div className="mt-3 flex flex-wrap gap-2">
-              <Button variant="primary" onClick={() => void connectGoogle()}>
-                Tautkan akun Google
-              </Button>
+              <Button onClick={() => void connectGoogle()}>Tautkan akun Google</Button>
               <Button onClick={() => setLeaving(true)}>Keluar</Button>
             </div>
           </>
@@ -144,10 +147,77 @@ function Settings() {
         open={leaving}
         onClose={() => setLeaving(false)}
         title="Keluar dari mode tamu?"
-        body="Riwayat tamu tidak bisa dibuka lagi setelah keluar. Tautkan akun Google dulu jika ingin menyimpannya."
+        body="Riwayat tamu tidak bisa dibuka lagi setelah keluar. Simpan dengan email atau Google dulu jika ingin menyimpannya."
         action="Keluar dan tinggalkan riwayat"
         onConfirm={signOut}
       />
     </div>
+  );
+}
+
+/** Mengubah akun tamu menjadi akun email. Id penggunanya tetap, jadi seluruh riwayat ikut. */
+function GuestEmail() {
+  const { notify } = useLibrary();
+  const [value, setValue] = useState("");
+  const [email, setEmail] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    const entry = value.trim();
+    try {
+      if (email) {
+        await postOtp({ aksi: "tamu-simpan", kode: entry.replace(/\D/g, "") });
+        // Token yang lama masih bertanda tamu. Muat ulang penuh supaya seluruh aplikasi ikut berganti.
+        await createClient().auth.refreshSession();
+        location.reload();
+        return;
+      }
+      await postOtp({ aksi: "tamu", email: entry });
+    } catch (cause) {
+      return notify(explainAuthError(cause), true);
+    } finally {
+      setBusy(false);
+    }
+    setEmail(entry);
+    setValue("");
+    notify(`Kode dikirim ke ${entry}.`);
+  }
+
+  return (
+    <form className="mt-3" onSubmit={(event) => void submit(event)}>
+      <label htmlFor="simpan-tamu" className="text-sm font-semibold">
+        {email ? "Kode dari email" : "Email"}
+      </label>
+      <div className="mt-1.5 flex gap-2">
+        <input
+          id="simpan-tamu"
+          key={email ? "kode" : "email"}
+          type={email ? "text" : "email"}
+          inputMode={email ? "numeric" : "email"}
+          autoComplete={email ? "one-time-code" : "email"}
+          required
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          className={FIELD}
+        />
+        <Button type="submit" variant="primary" className="h-11 shrink-0" disabled={busy || !value.trim()}>
+          {busy ? "Menunggu…" : email ? "Simpan riwayat" : "Kirim kode"}
+        </Button>
+      </div>
+      {email && (
+        <button
+          type="button"
+          onClick={() => {
+            setEmail(null);
+            setValue(email);
+          }}
+          className="tap mt-1.5 inline-flex min-h-9 items-center text-sm underline underline-offset-4"
+        >
+          Ganti email atau kirim ulang
+        </button>
+      )}
+    </form>
   );
 }

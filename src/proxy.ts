@@ -4,10 +4,10 @@ import { SUPABASE_KEY, SUPABASE_URL, supabaseConfigured } from "@/lib/supabase/e
 import { SHORT_SESSION, untilBrowserCloses } from "@/lib/supabase/remember";
 
 /** Halaman untuk yang belum masuk. /sandi-baru tidak termasuk karena butuh sesi. */
-const SIGNED_OUT_PAGES = ["/masuk", "/daftar", "/lupa-sandi"];
+const SIGNED_OUT_PAGES = ["/selamat-datang", "/masuk", "/masuk/kode", "/daftar", "/lupa-sandi"];
 
 function isPublic(pathname: string) {
-  return SIGNED_OUT_PAGES.includes(pathname) || pathname.startsWith("/auth/");
+  return SIGNED_OUT_PAGES.includes(pathname) || pathname.startsWith("/auth/") || pathname === "/api/otp";
 }
 
 export async function proxy(request: NextRequest) {
@@ -42,12 +42,16 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims);
 
-  const redirect = (path: string) => {
-    const target = NextResponse.redirect(new URL(path, request.url));
+  const withCookies = (target: NextResponse) => {
     for (const cookie of response.cookies.getAll()) target.cookies.set(cookie);
     return target;
   };
+  const redirect = (path: string) => withCookies(NextResponse.redirect(new URL(path, request.url)));
 
+  // Alamat "/" menampilkan halaman sambutan sampai pengunjung masuk.
+  if (!signedIn && pathname === "/") {
+    return withCookies(NextResponse.rewrite(new URL("/selamat-datang", request.url), { request }));
+  }
   if (!signedIn && !isPublic(pathname)) {
     if (isApi) return NextResponse.json({ error: "Sesi berakhir. Masuk lagi untuk melanjutkan." }, { status: 401 });
     return redirect("/masuk");

@@ -1,4 +1,4 @@
--- Ael (RingkasAI): skema awal, aturan akses (RLS), kuota, dan penyimpanan file.
+-- Ael: skema awal, aturan akses (RLS), kuota, dan penyimpanan file.
 -- Jalankan sekali di Supabase: Dashboard > SQL Editor, atau `supabase db push`.
 
 -- ---------------------------------------------------------------------------

@@ -34,6 +34,14 @@ const PATHS = {
   logout: "M12 3.500H4v13h8M8.500 10H17M14 7l3 3-3 3",
   external: "M8 4H4v12h12v-4M11 4h5v5M16 4l-7 7",
   retry: "M15.500 7.500A6 6 0 1 0 16 11M16 4v4h-4",
+  right: "M4 10h12M11 5l5 5-5 5",
+  mail: "M2.5 4.5h15v11h-15zM2.5 5.500l7.5 5.500 7.5-5.500",
+  lock: "M4.5 9h11v8h-11zM7 9V6a3 3 0 0 1 6 0v3M10 12v2",
+  user: "M13 6.500a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM3.5 17a6.500 4.500 0 0 1 13 0z",
+  eye: "M1.5 10S4.500 4.500 10 4.500 18.500 10 18.500 10 15.500 15.500 10 15.500 1.500 10 1.500 10ZM12.500 10a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0Z",
+  eyeOff: "M1.5 10S4.500 4.500 10 4.500 18.500 10 18.500 10 15.500 15.500 10 15.500 1.500 10 1.500 10ZM12.500 10a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0ZM3.500 16.500l13-13",
+  sun: "M13 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM10 2v2.500M10 15.500V18M2 10h2.500M15.500 10H18M4.300 4.300l1.800 1.800M13.900 13.900l1.800 1.800M4.300 15.700l1.800-1.800M13.900 6.100l1.800-1.800",
+  moon: "M16.500 12A7 7 0 0 1 8 3.500 7 7 0 1 0 16.500 12Z",
 } as const;
 
 export type IconName = keyof typeof PATHS;
@@ -71,6 +79,18 @@ export function AelMark({ size = 24, className }: { size?: number; className?: s
     <svg width={size} height={size} viewBox="0 0 20 20" aria-hidden="true" className={`shrink-0 ${className ?? ""}`}>
       <circle cx="10" cy="10" r="9.5" fill="#000" stroke="#5f6368" />
       <path fill="#fff" transform="translate(4.2 3.700) scale(.58)" d="M8.200 2h3.600l6.900 16h-3.700L10 6.100 5 18H1.300zM8 12.600h4v2.700H8z" />
+    </svg>
+  );
+}
+
+/** Logo resmi Google. Pedoman mereknya melarang warna ini diganti. */
+export function GoogleMark({ size = 20 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className="shrink-0">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
     </svg>
   );
 }
